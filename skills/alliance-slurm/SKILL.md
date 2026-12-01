@@ -36,7 +36,7 @@ Alliance clusters wrap Slurm with site submit plugins (typically a Lua `job_subm
 auto-routes partitions) and prologs that inject environment variables, so defaults,
 routing, GPU names, and compute-node networking differ from vanilla Slurm and between
 clusters — discover before assuming. Accounts come from CCDB; software from CVMFS
-(`alliance-cvmfs`). For policies, quotas, and account questions, check `alliance-docs` first.
+(`alliance-cvmfs`). 
 
 ## Quick reference — discover first, never hardcode
 
