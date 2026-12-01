@@ -1,16 +1,18 @@
 ---
 name: alliance-slurm
-description: "Submit, monitor, and troubleshoot Slurm jobs on Alliance (DRAC) HPC clusters. Covers Lua auto-routing, GPU/GRES discovery, MIG and soft-MIG, prolog-injected environment, proxy, cache redirection, and storage rules. Use `alliance-cvmfs` for software and modules, `alliance-docs` for cluster policies."
-when_to_use: >
-  Trigger before ANY Slurm interaction: sbatch, srun, salloc, squeue, scancel,
-  sinfo, scontrol, sacct, seff, sprio, sshare, or sacctmgr. Also trigger when
-  the user writes a job script, requests GPUs, or debugs job failures. Alliance
-  clusters route jobs through a Lua plugin and proxy — defaults, partitions,
-  and networking differ from vanilla Slurm.
+description: >-
+  Submits, monitors, and troubleshoots Slurm jobs on Alliance (DRAC) clusters,
+  including GPU and MIG requests. Use when writing job scripts, requesting GPUs,
+  or running sbatch, srun, or salloc.
+when_to_use: >-
+  Before any sbatch, srun, salloc, squeue, sacct, seff, or scontrol command;
+  when writing a job script, requesting GPUs, or checking accounts and
+  fairshare; when a job is rejected, stuck pending, killed for memory or time,
+  or fails.
 allowed-tools:
   - Bash(sinfo *)
-  - Bash(scontrol *)
-  - Bash(sacctmgr *)
+  - Bash(scontrol show *)
+  - Bash(sacctmgr show *)
   - Bash(sshare *)
   - Bash(sbatch *)
   - Bash(srun *)
@@ -20,96 +22,94 @@ allowed-tools:
   - Bash(sattach *)
   - Bash(sacct *)
   - Bash(sprio *)
-  - Bash(scancel *)
   - Bash(module *)
+license: MIT
+compatibility: "Alliance (DRAC) Slurm HPC clusters."
+metadata:
+  version: "1.0.0"
+  source: https://github.com/ualberta-rcg/drac-agent-skills/tree/main/skills/alliance-slurm
 ---
 
 # Alliance (DRAC) Slurm
 
-Alliance clusters run Slurm with a custom Lua submission layer that auto-routes jobs
-and a prolog that injects environment variables. Hardware varies by cluster — always
-discover before assuming. Auth is managed via CCDB; software modules come from CVMFS.
+Alliance clusters wrap Slurm with site submit plugins (typically a Lua `job_submit` that
+auto-routes partitions) and prologs that inject environment variables, so defaults,
+routing, GPU names, and compute-node networking differ from vanilla Slurm and between
+clusters — discover before assuming. Accounts come from CCDB; software from CVMFS
+(`alliance-cvmfs`). For policies, quotas, and account questions, check `alliance-docs` first.
 
-For cluster policies, storage quotas, and account questions, check `alliance-docs` first.
+## Quick reference — discover first, never hardcode
 
-## Discovery — never hardcode, always list
-
-Run these first on any new cluster. Never guess account names, GPU types, partition
+Run discovery on any new cluster. Never guess account names, GPU types, partition
 names, or QOS values.
 
 ```bash
-# Partitions and time limits
-sinfo -s                                            # TIMELIMIT column is authoritative
-
-# GPU GRES inventory (look for composite entries, e.g. gpu:l40s:4,shard:l40s:16)
-sinfo -h -o "%G" --Node | sort -u
-sinfo -h -o "%N %G %f" --Node | sort -u            # adds features (softmig, etc.)
-
-# Full GRES detail on a specific node
+# Discover
+sinfo -s                                                       # partitions + time limits (TIMELIMIT is authoritative)
+sinfo -h -o "%G" --Node | sort -u                              # GPU GRES: types, MIG slices, shard: = soft-MIG
+sinfo -h -o "%N %G %f" --Node | sort -u                        # + node features (softmig, etc.)
 scontrol show node <node> | grep -E 'Gres=|CfgTRES='
-
-# Accounts available to you
 sacctmgr show assoc user=$USER format=Account,DefaultAccount,QOS -p
+sacctmgr show qos format=Name,MaxWall,MaxTRES,Priority -p      # often blank; prefer sinfo -s
+sshare -U                                                      # fairshare
+module avail && module spider <name>                           # Lmod / CVMFS software
 
-# QOS limits (MaxWall / MaxTRES are often blank; prefer sinfo -s for walltime)
-sacctmgr show qos format=Name,MaxWall,MaxTRES,Priority -p
+# Submit / interactive
+srun --account=<acct> --gpus-per-node=<type>:1 --mem=32G --time=1:00:00 --pty bash
 
-# Fairshare / software
-sshare -U
-module avail && module spider <name>
+# Watch / inspect / manage
+squeue -u $USER -o "%i %r %R"                                  # queue + pending reason
+seff <JOBID>                                                   # efficiency, after completion
+scontrol update JobId=<JOBID> TimeLimit=<HH:MM:SS>             # users can only lower it
 ```
 
-**Always run GPU discovery before writing `--gres` flags.** GPU type names (`v100l`,
-`a100`, `l40s`, `h100`, …) differ by cluster and node.
+**Always run GPU discovery before writing `--gpus-per-node` / `--gres` flags.** GPU type
+names (`v100l`, `a100`, `l40s`, `h100`, …) differ by cluster and node.
 
 ## Partitions — usually omit
 
-A Lua plugin auto-routes jobs based on `--time`. **Omit `--partition` unless you have
-a concrete reason** (e.g. forcing CPU-only). Setting it with a mismatched `--time`
-causes instant rejection.
+On most clusters the submit plugin auto-routes jobs to a partition based on `--time`
+and requested resources. **Omit `--partition` unless you have a concrete reason**
+(e.g. forcing CPU-only). Setting it with a mismatched `--time` causes instant rejection.
 
-- Time tiers go up to a 7-day maximum; requests over 7 days are rejected.
-- `srun`/`salloc` always route to the interactive partition. Check actual limits with
-  `sinfo -s` — GPU interactive is often longer than CPU interactive (e.g. 8 h vs 3 h).
+- Maximum walltime varies by cluster (commonly 7 days; some allow only 24 h).
+  `sinfo -s` is authoritative; requests over the max are rejected.
+- `srun`/`salloc` usually route to an interactive partition with shorter limits — check
+  `sinfo -s`. GPU interactive is often longer than CPU interactive (e.g. 8 h vs 3 h).
 
 ## Key flags
 
 | Flag | Notes |
 |------|-------|
 | `--account=<acct>` | Required when you have multiple accounts or must charge a specific project. Check with `sacctmgr show assoc user=$USER`; omit only if your default account is correct. |
-| `--time=HH:MM:SS` | **Default is 60 min.** Drives partition routing. Always set. |
+| `--time=HH:MM:SS` | **Default is often 60 min.** Drives partition routing. Always set. |
 | `--mem=...` | **Default is very low**, cgroup-enforced. Always set. |
-| `--gres=gpu:<type>:N` | Use exact type string from `sinfo` discovery. Bare gpu:N is unreliable and is rejected on general-purpose clusters (fir, nibi, rorqual, and similar). Always use the full type string. |
-| `--cpus-per-task=N` | Default is 1. |
+| `--gpus-per-node=<type>:N` | Preferred GPU request form per the Alliance docs (`--gres=gpu:<type>:N` still works but may be deprecated). Use the exact type string from discovery. Avoid bare `gpu:N`; some clusters reject it. |
 
 ## Requesting GPUs
 
 ```bash
---gres=gpu:<type>:1     # one GPU
---gres=gpu:<type>:4     # multiple (verify node topology first)
+--gpus-per-node=<type>:N     # N GPUs per node (preferred); check node topology for N > 1
+--gres=gpu:<type>:N          # older equivalent, still accepted
 ```
 
 ### MIG, fractional / soft-MIG GPU (cluster-dependent)
 
 #### Standard MIG (most common)
-MIG-capable nodes (e.g. A100) expose named slice GRES entries. Discover them the same
-way as regular GPUs:
+
+MIG-capable nodes (e.g. A100, H100) expose named slice GRES entries in the `%G`
+discovery output. Profile names are cluster-specific, e.g. `a100_3g.20gb` or
+`nvidia_h100_80gb_hbm3_1g.10gb`. Request a slice using the exact string from the
+inventory:
 
 ```bash
-sinfo -h -o "%G" --Node | sort -u
-# MIG slices appear as e.g.: gpu:a100.1g.10gb:7,gpu:a100:4
-```
-
-Request a slice using the exact string from the inventory:
-
-```bash
---gres=gpu:a100.1g.10gb:1    # 1/7th slice (10 GB)
---gres=gpu:a100.3g.40gb:1    # 3/7th slice (40 GB)
+--gpus-per-node=a100_3g.20gb:1
+--gpus-per-node=nvidia_h100_80gb_hbm3_1g.10gb:1
 ```
 
 Count must always be `1`. Use the exact slice name — do not guess.
 
-#### Soft-MIG / fractional (less common)
+#### Soft-MIG / fractional (less common — software slicing, e.g. SoftMig)
 
 Support is indicated by composite GRES entries, **not** by MIG strings in `sinfo`.
 Check the `%G` column:
@@ -134,69 +134,85 @@ flags, **not** as inventory lines in `sinfo`:
 --gres=gpu:<type>.<denominator>:1   # e.g. gpu:l40s.4:1 for a 1/4 slice
 ```
 
-Common denominators: `2`, `3`, `4`. Count must always be `1`. Do not attempt
-fractional requests on nodes where `%G` shows no `shard:` entry.
+Valid denominators are site-defined: they must divide the shards per GPU (`shard`
+count ÷ `gpu` count — e.g. `shard:l40s:16` on 4 GPUs = 4 per GPU, so `.2` or `.4`).
+`.1` (a full GPU) is rejected — request a whole GPU normally instead. Count must always
+be `1`. Do not attempt fractional requests on nodes where `%G` shows no `shard:` entry.
 
 ## Submitting
 
 ```bash
 # Batch
 sbatch job.sh
-sbatch --account=<acct> --gres=gpu:<type>:1 --mem=32G --time=1:00:00 \
+sbatch --account=<acct> --gpus-per-node=<type>:1 --mem=32G --time=1:00:00 \
        --wrap="python train.py"
 
 # Interactive shell
-srun --account=<acct> --gres=gpu:<type>:1 --cpus-per-task=4 --mem=32G \
+srun --account=<acct> --gpus-per-node=<type>:1 --cpus-per-task=4 --mem=32G \
      --time=2:00:00 --pty bash
 
 # Allocation only
-salloc --account=<acct> --gres=gpu:<type>:2 --mem=64G --time=2:00:00
+salloc --account=<acct> --gpus-per-node=<type>:2 --mem=64G --time=2:00:00
+
+# Multi-GPU, single node (inside the job script)
+#SBATCH --gpus-per-node=<type>:4
+torchrun --nproc_per_node=4 train_ddp.py
+
+# Multi-node: add --nodes=2 --ntasks-per-node=4; get the master with scontrol show hostnames
+# Array: --array=0-9 (or 1-100%5 to throttle); index via $SLURM_ARRAY_TASK_ID
 ```
 
-Job scripts must start with `#!/bin/bash` — the Lua plugin checks this.
+Start job scripts with `#!/bin/bash` — some sites' submit plugins reject scripts without it.
 
-## Auto-set environment (prolog-injected)
+## Prolog-set environment (site-dependent)
 
-SLURM_TMPDIR=/localscratch/<jobid>   # or /tmp on Vulcan; always use $SLURM_TMPDIR
-http_proxy / https_proxy = http://squid:3128
-XDG_CACHE_HOME=$SLURM_TMPDIR/cache
+```
+SLURM_TMPDIR=<node-local path>/<jobid>          # /localscratch or /tmp, varies by cluster
+http_proxy / https_proxy = http://squid:3128    # only on proxied clusters
+XDG_CACHE_HOME=$SLURM_TMPDIR/cache              # some sites
+```
 
 Override cache paths in every job that downloads models or large assets:
 
 ```bash
 export HF_HOME=$SCRATCH/hf_cache
-export TRANSFORMERS_CACHE=$SCRATCH/hf_cache
 export XDG_CACHE_HOME=$SCRATCH/cache
 ```
 
-`$SLURM_TMPDIR` is wiped at job end. Do not use `/tmp` directly — its path varies by cluster (`/localscratch` on most, `/tmp` on Vulcan).
+`$SLURM_TMPDIR` is node-local and wiped at job end. Always use the variable, never a
+hardcoded `/tmp` or `/localscratch` path.
 
-On most clusters, compute nodes route HTTP/HTTPS through the squid proxy and have no direct internet access. Login nodes have full internet. Use `https://` git URLs in jobs — SSH git and arbitrary TCP may be blocked.
+Compute-node internet access varies by cluster: full access, HTTP/HTTPS through a proxy
+only, or none at all. Check with `alliance-docs` or `env | grep -i proxy` inside a job.
+With no access, download data and models on a login node before submitting. Login nodes
+have full internet. Use `https://` git URLs in jobs — SSH git and arbitrary TCP may be
+blocked.
 
 ## Storage
 
-`/home/$USER` — code/configs, persistent, not for heavy I/O. **Job scripts must not be submitted from `/home` on general-purpose clusters (fir, nibi, rorqual, and similar)** — move scripts and set your working directory under `/scratch` or `/project` before calling `sbatch`. `/scratch/$USER` — datasets/checkpoints, fast, large, **not backed up**. `/project/<group>` — persistent group space.
+- `/home/$USER` — code/configs, persistent, not for heavy I/O. Some clusters reject jobs
+  submitted from `/home`; if so, submit from `/scratch` or `/project`.
+- `/scratch/$USER` — datasets/checkpoints, fast, large, **not backed up**, purged when idle.
+- `/project/<group>` — persistent group space.
 
 ## Monitoring & accounting
 
+Beyond the quick reference:
+
 ```bash
-squeue -u $USER -o "%i %r %R"            # queue + pending reason
-scontrol show job <JOBID>
-seff <JOBID>                              # CPU/mem efficiency (post-completion)
 sattach <JOBID>.0                         # attach to running stdio (if available)
 sacct -u $USER -X --starttime=now-7days \
       --format=JobID,JobName,State,Elapsed,AllocCPUS,ReqMem,MaxRSS
 sprio -u $USER && sshare -U              # priority and fairshare
 ```
 
-## Job script templates
+## Job script template
 
-### Single GPU
 ```bash
 #!/bin/bash
 #SBATCH --job-name=train
 #SBATCH --account=<acct>
-#SBATCH --gres=gpu:<type>:1
+#SBATCH --gpus-per-node=<type>:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=4:00:00
@@ -206,52 +222,20 @@ export HF_HOME=$SCRATCH/hf_cache
 export XDG_CACHE_HOME=$SCRATCH/cache
 
 module --force purge
-module load StdEnv/2023 cuda/12.x python/3.x
+module load StdEnv/2023 cuda/<ver> python/<ver>
 source $SCRATCH/venvs/myenv/bin/activate
 python train.py
-```
-
-### Multi-GPU / array (flag patterns)
-```bash
-# Single node 4 GPUs
-#SBATCH --gres=gpu:<type>:4
-torchrun --nproc_per_node=4 train_ddp.py
-
-# Multi-node: add --nodes=2 --ntasks-per-node=4; use scontrol show hostnames for master node
-# Array: --array=0-9 (or 1-100%5 to throttle); use $SLURM_ARRAY_TASK_ID in script
 ```
 
 ## Common pitfalls
 
 | Symptom | Cause | Fix |
 |---------|-------|-----|
-| "partition does not exist or cannot fit" | `--partition` with mismatched `--time` | Drop `--partition`; let Lua route |
+| "partition does not exist or cannot fit" | `--partition` with mismatched `--time` | Drop `--partition`; let the submit plugin route |
 | `OUT_OF_MEMORY` within seconds | Default mem very low | Always set `--mem` |
-| Wrong/invalid GPU gres string | Guessed type name | `sinfo -h -o "%G" --Node \| sort -u` |
+| Invalid GPU type string | Guessed type name | `sinfo -h -o "%G" --Node \| sort -u` |
 | Fractional GPU rejected | No shard GRES on node, or wrong syntax | Check `%G` for `shard:` entries; confirm dot-notation with site docs or `scontrol show node` |
-| `$SLURM_TMPDIR` fills up | `XDG_CACHE_HOME=$SLURM_TMPDIR/cache` from prolog | Export `HF_HOME` and `XDG_CACHE_HOME` to `/scratch` |
-| `git clone` / pip network error | SSH git / raw TCP blocked | Use HTTPS URLs |
+| `$SLURM_TMPDIR` fills up | Prolog set `XDG_CACHE_HOME=$SLURM_TMPDIR/cache` (some sites) | Export `HF_HOME` and `XDG_CACHE_HOME` to `/scratch` |
+| `git clone` / pip network error | SSH git / raw TCP blocked, or no compute-node internet | Use HTTPS URLs; download on a login node first |
 | Job exits at 60 min | No `--time` set | Always set `--time` |
-| Job rejected at submission | Script or CWD is under `/home` on a GP cluster (fir, nibi, rorqual) | `cd /scratch/$USER/...` and resubmit from there |
-
-## Quick reference
-
-```bash
-# Discover
-sinfo -s                                             # partitions + time limits
-sinfo -h -o "%G" --Node | sort -u                   # GPU GRES (look for shard: for fractional)
-sinfo -h -o "%N %G %f" --Node | sort -u             # add features (softmig, etc.)
-scontrol show node <node> | grep -E 'Gres=|CfgTRES='
-sacctmgr show assoc user=$USER format=Account,DefaultAccount,QOS -p
-
-# Submit / interactive
-sbatch job.sh
-srun --account=<acct> --gres=gpu:<type>:1 --mem=32G --time=1:00:00 --pty bash
-
-# Watch / inspect / manage
-squeue -u $USER
-scontrol show job <JOBID>
-seff <JOBID>
-scancel <JOBID>
-scontrol update JobId=<JOBID> TimeLimit=4:00:00
-```
+| Job rejected at submission | Script or CWD is under `/home` on a cluster that disallows it | `cd /scratch/$USER/...` and resubmit from there |
