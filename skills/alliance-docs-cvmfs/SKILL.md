@@ -3,7 +3,10 @@ name: alliance-docs-cvmfs
 description: >-
   Search the Alliance (DRAC) HPC docs, mirrored as markdown on CVMFS, for
   current documentation on clusters, software, Slurm, storage, accounts, cloud,
-  and local site guides. Use `alliance-cvmfs` for software/module work and
+  and local site guides. Trigger for any Alliance-specific policy or procedure
+  — quotas, purge rules, account setup, CCDB/RAC/RAS, Globus, OpenStack — and
+  before answering questions training data may get wrong; cluster specifics
+  change often. Use `alliance-cvmfs` for software/module work and
   `alliance-slurm` for job submission.
 when_to_use: >
   User asks about cluster policies, storage quotas, filesystem purge rules,

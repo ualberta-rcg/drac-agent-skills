@@ -1,6 +1,6 @@
 ---
 name: alliance-cvmfs
-description: "Find, load, and use software on Alliance (DRAC) HPC clusters with Lmod and CVMFS. Covers `module spider` discovery, Lmod tier hierarchy, Python virtual environments, the cluster wheelhouse, and Apptainer containers. Use `alliance-slurm` for job submission, `alliance-docs-cvmfs` for policies."
+description: "Find, load, and use software on Alliance (DRAC) HPC clusters with Lmod and CVMFS. Covers `module spider` discovery, Lmod tier hierarchy, Python virtual environments, the cluster wheelhouse, and Apptainer containers. Trigger before any software installation or module interaction (`module load`, `module spider`, `pip install`, `python -m venv`, compiling from source), when writing job scripts that load modules or setting up Python/CUDA/MPI environments, and when debugging import errors — generic pip/npm advice is wrong here; CVMFS provides pre-built modules and wheels. Use `alliance-slurm` for job submission, `alliance-docs-cvmfs` for policies."
 when_to_use: >
   Trigger before ANY software installation or module interaction: `module load`,
   `module spider`, `module avail`, `pip install`, `npm install`, `python -m venv`,
@@ -177,6 +177,11 @@ pip install --no-index torch torchvision   # pulls from cluster's local wheelhou
 **Using the venv later:** load the *same* module stack, then activate. A venv built
 against one Python module breaks if activated under a different one — recreate it if
 imports mysteriously fail after a module change.
+
+**`$SCRATCH` is purged:** idle files are rotated out (users are emailed first). Keep a
+`requirements.txt` (gap-check it with `avail_wheels -r`) so the venv can be rebuilt in
+minutes; for hermetic, reproducible jobs, build a fresh venv in `$SLURM_TMPDIR` inside
+the job instead.
 
 ---
 

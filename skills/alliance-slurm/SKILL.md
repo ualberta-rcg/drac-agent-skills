@@ -2,8 +2,10 @@
 name: alliance-slurm
 description: >-
   Submits, monitors, and troubleshoots Slurm jobs on Alliance (DRAC) clusters,
-  including GPU and MIG requests. Use when writing job scripts, requesting GPUs,
-  or running sbatch, srun, or salloc.
+  including GPU and MIG requests. Use before any sbatch, srun, salloc, squeue,
+  sacct, seff, or scontrol command; when writing a job script, requesting GPUs,
+  or checking accounts and fairshare; and whenever a job is rejected, stuck
+  pending, killed for memory or time, or fails.
 when_to_use: >-
   Before any sbatch, srun, salloc, squeue, sacct, seff, or scontrol command;
   when writing a job script, requesting GPUs, or checking accounts and
@@ -190,8 +192,7 @@ blocked.
 
 ## Storage
 
-- `/home/$USER` — code/configs, persistent, not for heavy I/O. Some clusters reject jobs
-  submitted from `/home`; if so, submit from `/scratch` or `/project`.
+- `/home/$USER` — code/configs, persistent, not for heavy I/O.
 - `/scratch/$USER` — datasets/checkpoints, fast, large, **not backed up**, purged when idle.
 - `/project/<group>` — persistent group space.
 
@@ -238,4 +239,3 @@ python train.py
 | `$SLURM_TMPDIR` fills up | Prolog set `XDG_CACHE_HOME=$SLURM_TMPDIR/cache` (some sites) | Export `HF_HOME` and `XDG_CACHE_HOME` to `/scratch` |
 | `git clone` / pip network error | SSH git / raw TCP blocked, or no compute-node internet | Use HTTPS URLs; download on a login node first |
 | Job exits at 60 min | No `--time` set | Always set `--time` |
-| Job rejected at submission | Script or CWD is under `/home` on a cluster that disallows it | `cd /scratch/$USER/...` and resubmit from there |

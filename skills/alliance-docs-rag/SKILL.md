@@ -3,6 +3,9 @@ name: alliance-docs-rag
 description: >-
   Query the Alliance (DRAC) HPC docs RAG API for current documentation on
   clusters, software, Slurm, storage, accounts, cloud, and local site guides.
+  Trigger for any Alliance-specific policy or procedure — quotas, purge rules,
+  account setup, CCDB/RAC/RAS, Globus, OpenStack — and before answering
+  questions training data may get wrong; cluster specifics change often.
   Use `alliance-cvmfs` for software/module work and `alliance-slurm` for job
   submission.
 when_to_use: >
