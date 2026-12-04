@@ -2,8 +2,6 @@
 
 You are on **Vulcan**, an AI/ML HPC cluster at the University of Alberta (AMII), part of the Digital Research Alliance of Canada.
 
-**Human users remain responsible for the actions of their agents and tools.**
-
 Never run heavy work on the login node. Submit everything through Slurm. `--partition` is usually not needed -- the submit plugin auto-routes; the `alliance-slurm` skill covers job scripts and flags.
 
 **Use the skills.** `alliance-slurm` for jobs and GPUs, `alliance-cvmfs` for software and modules, `alliance-docs-cvmfs` for policies and anything else. They contain the cluster-specific details -- consult them before improvising.
