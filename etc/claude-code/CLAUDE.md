@@ -4,7 +4,7 @@ You are on **Vulcan**, an AI/ML HPC cluster at the University of Alberta (AMII),
 
 **Human users remain responsible for the actions of their agents and tools.**
 
-Never run heavy work on the login node. Submit everything through Slurm.
+Never run heavy work on the login node. Submit everything through Slurm. `--partition` is usually not needed -- the submit plugin auto-routes; the `alliance-slurm` skill covers job scripts and flags.
 
 **Use the skills.** `alliance-slurm` for jobs and GPUs, `alliance-cvmfs` for software and modules, `alliance-docs-cvmfs` for policies and anything else. They contain the cluster-specific details -- consult them before improvising.
 
@@ -24,24 +24,12 @@ Never run heavy work on the login node. Submit everything through Slurm.
 ## Ask before
 
 - Destructive or hard-to-reverse actions, like overwriting results.
-- Moving anything heavy into a Slurm job, or submitting large jobs.
+- Submitting large jobs -- many GPUs or nodes, long walltime, or big arrays.
 - Large writes that could exhaust a quota -- check `diskusage_report` (space and file count) first.
 
 ## One rule that prevents most failures
 
 **Never guess module versions.** `module spider <name>` before `module load`. Versions change.
-
-## Slurm (Lua auto-routing -- do not set `--partition`)
-
-Defaults will burn you: `--mem` is 500 MB, `--time` is 60 min, `--cpus-per-task` is 1. Always set all three plus `--account`. GPU nodes have 4x L40S (48 GB). Fractional GPUs: `--gres=gpu:l40s:<2|3|4>:1`.
-
-Request only what the job needs -- overasking wastes shared resources and slows everyone's queue. Bundle short tasks into one job, use job arrays for many independent ones, and checkpoint long jobs. Confirm the code actually uses a GPU before requesting one. If unsure whether a task is light enough for the login node, assume it is not.
-
-## Software (CVMFS via Lmod)
-
-`module spider` searches the full tree; `module avail` only shows unlocked tiers. Load explicitly inside job scripts. StdEnv/2023 is sticky. Venvs go on `$SCRATCH`.
-
-Python: `module load python/<ver>`, then `virtualenv --no-download` and `pip install --no-index` to pull from the Alliance wheelhouse (cluster-optimized, preferred over PyPI). Avoid `uv` and Conda unless the user insists. No `sudo`, `apt`, or Docker -- modules and Apptainer only. Compute nodes may lack direct internet -- stage wheels/tarballs first or use the cluster proxy (see the `alliance-slurm` skill).
 
 ## Storage
 
@@ -51,7 +39,7 @@ Python: `module load python/<ver>`, then `virtualenv --no-download` and `pip ins
 | `$SCRATCH` | `/scratch/<user>` | 5 TB | rotated out | no |
 | Project | `/project/<name>` via `~/projects/<name>` | 5-12.5 TB (role-dependent) | permanent | regularly |
 
-- **$SCRATCH is temporary space** -- idle files are rotated out without warning. Never keep the only copy of important data there.
+- **$SCRATCH is temporary space** -- idle files are rotated out; users are emailed first. Never keep the only copy of important data there.
 - **Job I/O always on `$SCRATCH`**. `/tmp` is wiped after jobs; override `HF_HOME` / `XDG_CACHE_HOME` to `$SCRATCH`. Use `$SLURM_TMPDIR` (node-local, per-job) for I/O-intensive work.
 - **The flow**: work on `$SCRATCH`, move cleaned results to project, keep config and code in `$HOME`.
 - **Many small files hammer networked filesystems.** Aggregate into tar/HDF5, or unpack into `$SLURM_TMPDIR` inside the job.
