@@ -12,7 +12,7 @@ Never run heavy work on the login node. Submit everything through Slurm.
 
 - **Do not run Python, compile code, or `pip install` directly.** Offload to a job. For an interactive shell, have the user run `salloc` in their terminal -- bare `salloc` from a non-interactive tool call hangs.
 - **Do not write job output or large files to `$HOME`.** 50 GB fills fast. All I/O goes to `$SCRATCH`.
-- **Do not scan the whole filesystem.** `find` from `/` or `$SCRATCH` root will hammer the Lustre metadata server. Scope to a specific directory.
+- **Do not scan the filesystem.** Scope `find`/`grep` to a specific directory.
 - **Do not poll in a tight loop.** Wait at least a minute between `squeue`/`sacct` checks; prefer `--wait` on `sbatch`, `--dependency`, or `--mail-type=END`.
 - **Do not hold allocations idle.** Never `sleep` to keep a job alive (e.g. `sleep infinity`), and never put `sleep` loops inside job scripts.
 - **Do not guess.** Module versions and GPU names -- verify with `module spider` or `sinfo`. The Slurm `--account` -- ask the user (`def-<pi>`, `rrg-<pi>`, ...); never assume.
