@@ -23,14 +23,13 @@ Never run heavy work on the login node. Submit everything through Slurm.
 
 ## Ask before
 
-- Destructive or hard-to-reverse actions: `rm -rf`, overwriting results, `scancel` of running jobs, `git push --force`.
+- Destructive or hard-to-reverse actions, like overwriting results.
 - Moving anything heavy into a Slurm job, or submitting large jobs.
 - Large writes that could exhaust a quota -- check `diskusage_report` (space and file count) first.
 
-## Two rules that prevent most failures
+## One rule that prevents most failures
 
-1. **Never guess module versions.** `module spider <name>` before `module load`. Versions change.
-2. **Never guess GPU types.** `sinfo -o "%G" --Node | sort -u`. Always `--gres=gpu:l40s:N`, never bare `gpu:N`.
+**Never guess module versions.** `module spider <name>` before `module load`. Versions change.
 
 ## Slurm (Lua auto-routing -- do not set `--partition`)
 
