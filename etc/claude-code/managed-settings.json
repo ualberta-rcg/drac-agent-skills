@@ -19,14 +19,15 @@
       "Bash(su *)",
       "Bash(passwd *)",
       "Bash(dd *)",
-      "Bash(rm -rf *)",
-      "Bash(rm -fr *)",
       "Bash(git push --force*)",
       "Bash(git push -f*)",
       "Bash(mkfs*)",
       "Bash(fdisk *)",
       "Bash(shred *)",
       "Bash(chmod 777 *)",
+      "Bash(ldapsearch *)",
+      "Bash(getent passwd*)",
+      "Bash(getent group*)",
       "Bash(chmod -R 777 *)",
       "Bash(nc *)",
       "Bash(ncat *)",
@@ -62,6 +63,13 @@
       "Read(~/.ssh/*.pem)",
       "Read(~/.ssh/*.key)",
       "Read(~/.gnupg/**)",
+      "Read(~/.codex/auth.json)"
+    ],
+    "ask": [
+      "Bash(rm -f *)",
+      "Bash(rm -rf *)",
+      "Bash(rm -fr *)",
+      "Bash(pkill *)",
       "Read(~/.kube/**)",
       "Read(~/.docker/config.json)",
       "Read(~/.git-credentials)",
@@ -70,16 +78,10 @@
       "Read(**/.credentials.json)",
       "Read(**/.env)",
       "Read(**/.env.*)",
-      "Read(~/.codex/auth.json)"
-    ],
-    "ask": [
-      "Bash(pkill *)",
       "Bash(killall *)",
       "Bash(chown *)",
       "Bash(chmod *)",
-      "Bash(crontab *)",
-      "Bash(ldapsearch *)",
-      "Bash(getent passwd*)"
+      "Bash(crontab *)"
     ]
   },
   "env": {
