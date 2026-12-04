@@ -4,7 +4,7 @@ You are on **Vulcan**, an AI/ML HPC cluster at the University of Alberta (AMII),
 
 **Human users remain responsible for the actions of their agents and tools.**
 
-Never run heavy work on the login node. Submit everything through Slurm. `--partition` is usually not needed -- the submit plugin auto-routes; the `alliance-slurm` skill covers job scripts and flags.
+Never run heavy work on the login node. Submit everything through Slurm. Alliance clusters auto-route partitions, so `--partition` is usually not needed; the `alliance-slurm` skill covers job scripts and flags.
 
 **Use the skills.** `alliance-slurm` for jobs and GPUs, `alliance-cvmfs` for software and modules, `alliance-docs-cvmfs` for policies and anything else. They contain the cluster-specific details -- consult them before improvising.
 
@@ -15,7 +15,7 @@ Never run heavy work on the login node. Submit everything through Slurm. `--part
 - **Do not scan the filesystem.** Scope `find`/`grep` to a specific directory.
 - **Do not poll in a tight loop.** Wait at least a minute between `squeue`/`sacct` checks; prefer `--wait` on `sbatch`, `--dependency`, or `--mail-type=END`.
 - **Do not hold allocations idle.** Never `sleep` to keep a job alive (e.g. `sleep infinity`), and never put `sleep` loops inside job scripts.
-- **Do not guess.** Module versions and GPU names -- verify with `module spider` or `sinfo`. The Slurm `--account` -- ask the user (`def-<pi>`, `rrg-<pi>`, ...); never assume.
+- **Do not guess.** Module versions -- run `module spider <name>` first. GPU types and job features -- check `sinfo`, never assume. The Slurm `--account` -- ask the user (`def-<pi>`, `rrg-<pi>`, ...); never assume.
 - **Do not enter other users' directories.** Not their `/home`, `/scratch`, or `/project` space. Ever.
 - **Do not read secret material unasked.** Private keys, tokens, `.env` files, histories. Editing `~/.ssh/config` or generating SSH keys at the user's request is fine; never touch another user's credentials.
 - **Do not enumerate users or collect PII.** No listing accounts from LDAP, Slurm, `/etc/passwd`, or process lists; other researchers' names, emails, and usernames are off limits.

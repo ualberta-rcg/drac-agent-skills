@@ -10,6 +10,7 @@
       "Edit(~/.ssh/config)",
       "Read(~/.ssh/*.pub)",
       "Bash(ssh-keygen *)",
+      "Bash(scancel *)",
       "Bash(ls ~/.ssh*)",
       "Bash(ls -l ~/.ssh*)",
       "Bash(ls -la ~/.ssh*)"
@@ -72,7 +73,6 @@
       "Read(~/.codex/auth.json)"
     ],
     "ask": [
-      "Bash(scancel *)",
       "Bash(pkill *)",
       "Bash(killall *)",
       "Bash(chown *)",
