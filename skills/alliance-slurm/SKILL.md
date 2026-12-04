@@ -183,7 +183,7 @@ export XDG_CACHE_HOME=$SCRATCH/cache
 hardcoded `/tmp` or `/localscratch` path.
 
 Compute-node internet access varies by cluster: full access, HTTP/HTTPS through a proxy
-only, or none at all. Check with `alliance-docs` or `env | grep -i proxy` inside a job.
+only, or none at all. Check with `alliance-docs-rag` or `env | grep -i proxy` inside a job.
 With no access, download data and models on a login node before submitting. Login nodes
 have full internet. Use `https://` git URLs in jobs — SSH git and arbitrary TCP may be
 blocked.

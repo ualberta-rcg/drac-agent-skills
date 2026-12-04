@@ -7,6 +7,11 @@ when_to_use: >
   writing Terraform (terraform-provider-openstack) targeting Arbutus, or
   troubleshooting OpenStack RC files, v3websso SSO, application credentials,
   p/cm/cb flavors, rbd1 volumes, floating IPs, or router quotas.
+license: MIT
+compatibility: "Arbutus OpenStack cloud. Needs python3, the OpenStack CLI with the websso plugin, and a CCDB account; Terraform optional."
+metadata:
+  version: "1.0.0"
+  source: https://github.com/ualberta-rcg/drac-agent-skills/tree/main/skills/alliance-arbutus
 ---
 
 # Arbutus OpenStack

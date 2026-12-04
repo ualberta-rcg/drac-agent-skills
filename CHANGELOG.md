@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-04
+
+- [`9d45ad9`](https://github.com/ualberta-rcg/drac-agent-skills/commit/9d45ad9f5f4192e7186579ea6129e20cfd75d86f), [`967c22b`](https://github.com/ualberta-rcg/drac-agent-skills/commit/967c22b49013aab7770925a54cc91bb11cb09c59) - Renamed `alliance-docs` to `alliance-docs-rag` keeping the full original content (plus new `license`/`compatibility`/`metadata` frontmatter fields), added the `alliance-docs-cvmfs` skill (searches the Alliance docs wiki mirrored as markdown under `/cvmfs/soft.computecanada.ca/custom/docs`, works on compute nodes without internet or modules), added the three frontmatter fields to `alliance-cvmfs`, `alliance-arbutus`, and `alliance-gitlab`, and updated all stale `alliance-docs` references (`.claude-plugin/marketplace.json`, `README.md`, `etc/agents/AGENTS.md`, `etc/claude-code/CLAUDE.md`, and skill cross-references).
+
 ## 2026-11-23
 
 - Added `community-skills/` with 10 curated research & HPC skills (including `globus-compute` from `AI-ModCon/genesis-skills` plus 9 scientific skills from `K-Dense-AI/claude-scientific-skills`), [`gh skill install`](https://cli.github.com/manual/gh_skill_install) / `skills.sh.json` / `.claude-plugin/marketplace.json` discovery, first-class Pi (`pi/models.json.*`), OpenCode (`opencode/opencode.json.vulcan`), Cursor CLI (`cursor/cli-config.json` & `~/.cursor/skills` login wiring), Antigravity (`etc/antigravity/admin_settings.json.example`), and Aider (`aider/aider.conf.yml`) configs, Gemini `read_file` policy coverage, commented-out optional telemetry/remote-control locks, `AGENTS.md` / `CLAUDE.md`, and an `aleph`-style `README.md`.

@@ -13,6 +13,11 @@ when_to_use: >
   and cluster-specific behaviour change often.
 allowed-tools:
   - Bash(curl *)
+license: MIT
+compatibility: "Any host with curl and HTTPS access to docs-api.vulcan.alliancecan.ca."
+metadata:
+  version: "1.0.0"
+  source: https://github.com/ualberta-rcg/drac-agent-skills/tree/main/skills/alliance-docs-rag
 ---
 
 # Alliance Docs RAG API

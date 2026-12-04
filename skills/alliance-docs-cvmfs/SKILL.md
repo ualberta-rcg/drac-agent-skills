@@ -1,15 +1,16 @@
 ---
 name: alliance-docs-cvmfs
 description: >-
-  Official Alliance (DRAC) docs, mirrored as markdown on every cluster under
-  /cvmfs. Read before answering or acting on anything Alliance-specific: jobs,
-  GPUs, storage, quotas, software, accounts, data transfer. Alliance policy and
-  cluster details differ from generic HPC and change often; check, don't recall.
-when_to_use: >-
-  Any question about how something works on an Alliance cluster; before writing
-  job scripts, choosing resources, installing software, or moving data. A title
-  search takes seconds; a wrong quota, limit, or flag costs a failed job. Works
-  on compute nodes without internet.
+  Search the Alliance (DRAC) HPC docs, mirrored as markdown on CVMFS, for
+  current documentation on clusters, software, Slurm, storage, accounts, cloud,
+  and local site guides. Use `alliance-cvmfs` for software/module work and
+  `alliance-slurm` for job submission.
+when_to_use: >
+  User asks about cluster policies, storage quotas, filesystem purge rules,
+  account setup, CCDB/RAC/RAS, Globus transfer, OpenStack/cloud, or any
+  Alliance-specific procedure, policy, or guide. Trigger this before answering
+  questions that training data may get wrong — quotas, limits, account rules,
+  and cluster-specific behaviour change often.
 allowed-tools:
   - Bash(ls *)
   - Bash(grep *)
@@ -22,56 +23,110 @@ metadata:
   source: https://github.com/ualberta-rcg/drac-agent-skills/tree/main/skills/alliance-docs-cvmfs
 ---
 
-# Alliance docs (CVMFS)
+# Alliance Docs (CVMFS)
 
-Read-only markdown copy of https://docs.alliancecan.ca. On every login and compute
-node; no internet or modules needed. One file per wiki page, named by title.
+Use this skill as an agentic documentation lookup layer for Alliance (DRAC) HPC
+work. It is meant for AI agents such as Claude Code, Cursor CLI, and other coding
+or operations agents that need to inspect current Alliance documentation before
+making changes, writing commands, generating job scripts, installing software, or
+advising on cluster workflows.
+
+A read-only markdown copy of the Alliance documentation wiki
+(https://docs.alliancecan.ca) ships on CVMFS, so it is available on every Alliance
+login and compute node, with or without internet, and without loading any modules.
+Search it when you need to know how something works on Alliance systems instead of
+relying on memory or generic Linux/HPC assumptions.
+
+## When to query
+
+Search the docs before acting on Alliance-specific assumptions, especially for:
+
+- Software and tools: modules, applications, Python, R, MATLAB, containers, and
+  package setup
+- Slurm and scheduling: job scripts, GPU flags, partitions, arrays, MPI jobs,
+  accounts, QOS, and cluster-specific submission behaviour
+- Storage and filesystems: quota limits, purge policies, filesystem behaviour,
+  `/home`, `/scratch`, `/project`, nearline, and object storage
+- File transfer: Globus, data transfer nodes, rsync, SCP/SFTP, and transfer
+  guidance
+- Accounts and access: CCDB, RAC/RAS allocations, passwords, MFA, SSH, and
+  access procedures
+- Cloud and services: OpenStack, VMs, flavors, volumes, networking, security
+  groups, and floating IPs
+- Any Alliance guide, procedure, or workflow where guessing could produce the
+  wrong command, wrong resource request, or stale advice
+
+This skill is broad by design. If the task touches Alliance HPC infrastructure,
+software, docs, or cluster operations and the answer may depend on current
+documentation, search the docs first.
+
+A good pattern is: docs for guidance, local commands and other alliance skills for reality.
+
+## Search the docs
+
+One markdown file per wiki page, named after the page title, in English (`en/`) and
+French (`fr/`).
 
 ```bash
-D=/cvmfs/soft.computecanada.ca/custom/docs    # en/ fr/
-echo "${CC_CLUSTER:-unset}"                    # unset: module load CCconfig, or hostname -f
+D=/cvmfs/soft.computecanada.ca/custom/docs
+echo "${CC_CLUSTER:-unset}"                        # set by CCconfig; if unset: module load CCconfig, or hostname -f
+
+ls "$D/en" | grep -i 'gpu'                         # search page titles first
+ls "$D/en" | grep -i "^${CC_CLUSTER}\.md$"         # this cluster's page
+grep -ril -- 'nearline' "$D/en" | head -20         # then search content
+grep -n -i -- 'MIG' "$D/en/Using GPUs with Slurm.md"   # locate the section, read only that part
 ```
 
-No `$D` → not an Alliance system; use https://docs.alliancecan.ca.
+- File names contain spaces; always quote paths.
+- Stay inside `$D/en` or `$D/fr`; never search recursively across `/cvmfs`.
+- For a French-speaking user, search `fr/` (French page titles).
+- If `$D` does not exist, you are not on an Alliance system; use
+  https://docs.alliancecan.ca.
 
-## Search
-
-```bash
-ls "$D/en" | grep -i 'gpu'                        # titles first
-ls "$D/en" | grep -i "^${CC_CLUSTER}\.md$"        # this cluster's page
-grep -ril -- 'nearline' "$D/en" | head -20        # then content
-grep -n -i -- 'MIG' "$D/en/Using GPUs with Slurm.md"   # locate, read that section only
-```
-
-- Quote paths (spaces in names).
-- Stay in `$D/en` or `$D/fr`; never recurse `/cvmfs`.
-- Search terms: cluster, module, command names; synonyms (RAC/RAS/allocation,
-  quota/diskusage_report, MIG/multi-instance, wheel/wheelhouse).
-- Cluster page beats general page.
-- French user → `fr/` (French titles).
-
-## Start pages (`en/`)
+Good starting pages under `en/`:
 
 | Topic | Pages |
 |---|---|
-| Cluster | `<$CC_CLUSTER>.md` |
+| This cluster | `<$CC_CLUSTER>.md` |
 | Jobs | `Running jobs.md`, `Job scheduling policies.md`, `Job arrays.md`, `Monitoring jobs.md` |
 | GPUs / AI | `Using GPUs with Slurm.md`, `AI and Machine Learning.md`, `Huggingface.md` |
 | Storage | `Storage and file management.md`, `Using node-local storage.md`, `Transferring data.md` |
 | Software | `Modules.md`, `Available software.md`, `Python.md`, `Available Python wheels.md`, `Apptainer.md` |
 | Support | `Technical support.md` |
 
-## Rules
+## How to use the results
 
-- Docs = policy; system = reality. Confirm live state (partitions, GPU names, module
-  versions, quotas, accounts) with `sinfo`, `module spider`, `diskusage_report`,
-  `sacctmgr`, or `alliance-slurm` / `alliance-cvmfs`.
-- Cite the page used.
-- Summarize; no raw wiki markup unless asked.
-- Never invent clusters, GPU types, versions, quotas, policies, flags, or paths. No
-  answer in docs → say so; point to https://docs.alliancecan.ca or `Technical support.md`.
+Read the relevant sections, extract the operational guidance, and apply it to the
+task. Do not paste raw wiki markup unless the user specifically asks for raw output.
 
-## Related
+If the search finds nothing useful, retry with alternate terminology or the
+relevant cluster, tool, application, command, or service name (e.g. RAC/RAS/
+allocation, quota/diskusage_report, MIG/multi-instance, wheel/wheelhouse). If the
+cluster page and a general page disagree, the cluster page wins. If the docs still
+do not provide a clear answer, say so and proceed conservatively rather than
+inventing details.
 
-- `alliance-slurm` — jobs, GPU/MIG, scheduling
-- `alliance-cvmfs` — modules, software, Python envs
+## Agent rules
+
+- Search before making Alliance-specific assumptions.
+- Prefer current docs over training data for local cluster behaviour.
+- Prefer live local inspection over docs for environment state. If the agent has
+  shell access to an Alliance cluster, check the local system directly for things
+  like available CVMFS software, loaded modules, Slurm partitions, GPU/GRES names,
+  accounts, QOS, queues, files, paths, and mounted storage.
+- Use specialized Alliance skills before generating operational commands. For
+  software/module work, consult `alliance-cvmfs`. For Slurm job submission,
+  scheduling, GPU requests, and job scripts, consult `alliance-slurm`.
+- Name the page you used so the user can check it.
+- Do not invent cluster names, node specs, GPU types, module versions, quotas,
+  policies, command flags, account procedures, or local paths.
+- Use this docs skill as the documentation lookup layer, not as a replacement for
+  local discovery or specialized workflow skills.
+
+## Related skills
+
+Use `alliance-cvmfs` for hands-on CVMFS, Lmod, `module spider`, software
+loading, and Python virtual environment setup.
+
+Use `alliance-slurm` for Slurm job submission, job scripts, GPU/GRES discovery,
+queue monitoring, scheduling, and troubleshooting.

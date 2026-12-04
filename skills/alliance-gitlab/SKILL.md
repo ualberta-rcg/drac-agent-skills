@@ -4,6 +4,11 @@ description: "Interacting with the Compute Canada GitLab instance (git.computeca
 when_to_use: >
   Trigger when cloning, pushing, adding remotes, or troubleshooting SSH/Git
   authentication against git.computecanada.ca.
+license: MIT
+compatibility: "Any host with git and an SSH key registered on git.computecanada.ca."
+metadata:
+  version: "1.0.0"
+  source: https://github.com/ualberta-rcg/drac-agent-skills/tree/main/skills/alliance-gitlab
 ---
 
 # Compute Canada GitLab (`git.computecanada.ca`)
