@@ -12,7 +12,7 @@ when_to_use: >
   questions that training data may get wrong — quotas, limits, account rules,
   and cluster-specific behaviour change often.
 allowed-tools:
-  - Bash(curl *)
+  - Bash(curl -s -X POST https://docs-api.vulcan.alliancecan.ca/query *)
 license: MIT
 compatibility: "Any host with curl and HTTPS access to docs-api.vulcan.alliancecan.ca."
 metadata:

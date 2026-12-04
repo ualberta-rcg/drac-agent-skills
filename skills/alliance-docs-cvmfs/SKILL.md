@@ -13,7 +13,7 @@ when_to_use: >
   and cluster-specific behaviour change often.
 allowed-tools:
   - Bash(ls *)
-  - Bash(grep *)
+  - Bash(grep * /cvmfs/soft.computecanada.ca/custom/docs/*)
   - Bash(head *)
   - Read(//cvmfs/soft.computecanada.ca/custom/docs/**)
 license: MIT

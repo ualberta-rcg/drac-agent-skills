@@ -5,7 +5,14 @@
     "disableBypassPermissionsMode": "disable",
     "allow": [
       "Read(//etc/claude-code/**)",
-      "Read(//etc/agents/**)"
+      "Read(//etc/agents/**)",
+      "Read(~/.ssh/config)",
+      "Edit(~/.ssh/config)",
+      "Read(~/.ssh/*.pub)",
+      "Bash(ssh-keygen *)",
+      "Bash(ls ~/.ssh*)",
+      "Bash(ls -l ~/.ssh*)",
+      "Bash(ls -la ~/.ssh*)"
     ],
     "deny": [
       "Bash(su *)",
@@ -50,7 +57,12 @@
       "Read(//root/**)",
       "Read(//var/spool/cron/**)",
       "Read(//var/log/**)",
-      "Read(~/.ssh/**)",
+      "Read(~/.ssh/id_rsa)",
+      "Read(~/.ssh/id_ecdsa)",
+      "Read(~/.ssh/id_ed25519)",
+      "Read(~/.ssh/id_dsa)",
+      "Read(~/.ssh/*.pem)",
+      "Read(~/.ssh/*.key)",
       "Read(~/.gnupg/**)",
       "Read(~/.kube/**)",
       "Read(~/.docker/config.json)",

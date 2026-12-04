@@ -12,17 +12,14 @@
     {
       "name": "alliance-hpc",
       "source": "./",
-      "description": "Core Digital Research Alliance of Canada HPC & cloud skills (Slurm, CVMFS/Lmod, Docs RAG, Arbutus OpenStack, GitLab)",
+      "description": "Core Digital Research Alliance of Canada HPC skills (Slurm, CVMFS/Lmod, CVMFS docs)",
       "category": "hpc",
-      "tags": ["hpc", "slurm", "cvmfs", "lmod", "openstack", "drac", "alliance"],
+      "tags": ["hpc", "slurm", "cvmfs", "lmod", "drac", "alliance"],
       "strict": false,
       "skills": [
         "./skills/alliance-cvmfs",
         "./skills/alliance-slurm",
-        "./skills/alliance-docs-cvmfs",
-        "./skills/alliance-docs-rag",
-        "./skills/alliance-arbutus",
-        "./skills/alliance-gitlab"
+        "./skills/alliance-docs-cvmfs"
       ]
     },
     {

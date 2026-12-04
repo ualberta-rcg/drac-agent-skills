@@ -10,7 +10,7 @@ Never run heavy work on the login node. Submit everything through Slurm. `--part
 
 ## Do not -- the login node is shared by everyone
 
-- **Do not run Python, compile code, or `pip install` directly.** Offload to a job. For an interactive shell, have the user run `salloc` in their terminal -- bare `salloc` from a non-interactive tool call hangs.
+- **Do not use system Python or `pip install` into it.** Light work in a `$SCRATCH` venv is fine (see the `alliance-cvmfs` skill); heavy Python, builds, and installs go to a job. For an interactive shell, have the user run `salloc` in their terminal -- bare `salloc` from a non-interactive tool call hangs.
 - **Do not write job output or large files to `$HOME`.** 50 GB fills fast. All I/O goes to `$SCRATCH`.
 - **Do not scan the filesystem.** Scope `find`/`grep` to a specific directory.
 - **Do not poll in a tight loop.** Wait at least a minute between `squeue`/`sacct` checks; prefer `--wait` on `sbatch`, `--dependency`, or `--mail-type=END`.
