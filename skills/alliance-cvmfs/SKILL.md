@@ -1,6 +1,6 @@
 ---
 name: alliance-cvmfs
-description: "Find, load, and use software on Alliance (DRAC) HPC clusters with Lmod and CVMFS. Covers `module spider` discovery, Lmod tier hierarchy, Python virtual environments, the cluster wheelhouse, and Apptainer containers. Use `alliance-slurm` for job submission, `alliance-docs-rag` for policies."
+description: "Find, load, and use software on Alliance (DRAC) HPC clusters with Lmod and CVMFS. Covers `module spider` discovery, Lmod tier hierarchy, Python virtual environments, the cluster wheelhouse, and Apptainer containers. Use `alliance-slurm` for job submission, `alliance-docs-cvmfs` for policies."
 when_to_use: >
   Trigger before ANY software installation or module interaction: `module load`,
   `module spider`, `module avail`, `pip install`, `npm install`, `python -m venv`,
@@ -31,7 +31,7 @@ Software on Alliance clusters is served from **CVMFS** (read-only, network-mount
 and accessed entirely through **Lmod** (`module` command). Login and compute nodes see
 the same stack.
 
-For cluster policies, storage limits, and account questions, check `alliance-docs-rag` first.
+For cluster policies, storage limits, and account questions, check `alliance-docs-cvmfs` first.
 
 ```
 /cvmfs/soft.computecanada.ca         # Alliance software stack

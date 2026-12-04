@@ -19,8 +19,8 @@
       "skills": [
         "./skills/alliance-cvmfs",
         "./skills/alliance-slurm",
-        "./skills/alliance-docs-rag",
         "./skills/alliance-docs-cvmfs",
+        "./skills/alliance-docs-rag",
         "./skills/alliance-arbutus",
         "./skills/alliance-gitlab"
       ]

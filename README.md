@@ -101,8 +101,8 @@ Stored once in [`skills/`](./skills/) and deployed system-wide on login nodes vi
 |---|---|
 | `alliance-cvmfs` | Software discovery and loading via CVMFS/Lmod (`module spider`, tier hierarchy, `$SCRATCH` Python venvs, Alliance wheelhouse `--no-index`, Apptainer). |
 | `alliance-slurm` | Job submission and monitoring (GPU/GRES discovery, MIG and soft-MIG shards, Lua auto-routing without `--partition`, prolog caches/proxies, job templates). |
-| `alliance-docs-rag` | Semantic lookup against the live Alliance documentation RAG API (`docs-api.vulcan.alliancecan.ca`) for current quotas, policies, storage, and site guides. |
 | `alliance-docs-cvmfs` | Reads the Alliance docs wiki mirrored as markdown on CVMFS (`/cvmfs/soft.computecanada.ca/custom/docs`) — works on compute nodes without internet or modules. |
+| `alliance-docs-rag` | Semantic lookup against the live Alliance documentation RAG API (`docs-api.vulcan.alliancecan.ca`) for current quotas, policies, storage, and site guides. |
 | `alliance-arbutus` | Arbutus OpenStack cloud (`*.arbutus.alliancecan.ca`) and Terraform (`v3websso` SSO, application credentials, `p`/`cm`/`cb` flavors, `rbd1` volumes, router limits). |
 | `alliance-gitlab` | Compute Canada GitLab (`git.computecanada.ca`) — configures the required `gitlab@` SSH user instead of `git@`. |
 
