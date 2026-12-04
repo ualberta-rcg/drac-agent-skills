@@ -25,7 +25,7 @@
       "Bash(fdisk *)",
       "Bash(shred *)",
       "Bash(chmod 777 *)",
-      "Bash(ldapsearch *)",
+      "Bash(ldap*)",
       "Bash(getent passwd*)",
       "Bash(getent group*)",
       "Bash(chmod -R 777 *)",
