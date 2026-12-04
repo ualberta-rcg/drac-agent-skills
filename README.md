@@ -3,7 +3,7 @@
 # Alliance Cluster Skills & Guardrails
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](./LICENSE)
-[![Alliance Skills](https://img.shields.io/badge/Alliance%20Skills-5-blue.svg)](./skills/)
+[![Alliance Skills](https://img.shields.io/badge/Alliance%20Skills-3-blue.svg)](./skills/)
 [![Community Skills](https://img.shields.io/badge/Community%20Skills-10-blueviolet.svg)](./community-skills/)
 [![Harnesses](https://img.shields.io/badge/Harnesses-Claude%20%C2%B7%20Pi%20%C2%B7%20Codex%20%C2%B7%20OpenCode%20%C2%B7%20Gemini%20%C2%B7%20Antigravity%20%C2%B7%20Cursor%20%C2%B7%20Aider-orange.svg)](#-login-node-guardrails)
 
@@ -24,14 +24,14 @@
 On a shared HPC login node, researchers use many different AI coding harnesses — **Claude Code, Pi, OpenAI Codex CLI, OpenCode, Google Gemini CLI, Google Antigravity (`agy`), Cursor CLI, Aider, Goose, and Continue** — and every command an agent runs executes under the researcher's UID on shared infrastructure.
 
 This repository centralizes everything needed to run those agents well on an HPC cluster:
-- **Core Alliance cluster skills (`skills/`)** teaching agents how to discover CVMFS/Lmod modules, submit Lua auto-routed Slurm jobs, query live Alliance documentation, provision Arbutus OpenStack resources, and authenticate with `git.computecanada.ca` — stored **once** and symlinked across every harness.
+- **Core Alliance cluster skills (`skills/`)** teaching agents how to discover CVMFS/Lmod modules, submit Lua auto-routed Slurm jobs, and search the Alliance docs mirrored on CVMFS — stored **once** and symlinked across every harness. Three optional skills (docs RAG API, Arbutus OpenStack, Compute Canada GitLab) ship in the repo but are not part of the default install.
 - **Curated scientific & HPC community skills (`community-skills/`)** covering Globus Compute remote job execution, PyTorch Lightning DDP/FSDP, NVIDIA GPU/RAPIDS optimization, Dask, Polars, Biopython, Scanpy, RDKit, Pymatgen, and publication figures.
 - **Open, usability-first login-node guardrails (`etc/` & `cursor/`)** mirroring Vulcan's live Warewulf baseline so normal SSH, SCP, `sudo`, and research workflows stay friction-free while destructive commands and credential harvesting are blocked.
 - **Ready-to-copy backend templates (`claude/`, `pi/`, `opencode/`, `aider/`)** pre-configured for hosted Vulcan Aleph inference as well as Z.AI, DeepSeek, and Kimi.
 
 ```mermaid
 flowchart TD
-    skills["skills/ · 5 Core Alliance Skills (single source)"]
+    skills["skills/ · 3 Core Alliance Skills (single source)"]
     policy["etc/claude-code/CLAUDE.md & managed-settings.json"]
     hook["/etc/profile.d/ai-agent-skills.sh (login hook)"]
 
@@ -53,12 +53,12 @@ flowchart TD
 
 ## ⚡ Quick Install
 
-On clusters where `etc/` is deployed (such as Vulcan), the 5 core Alliance skills and cluster instructions are linked into your home directory automatically at login.
+On clusters where `etc/` is deployed (such as Vulcan), the 3 core Alliance skills and cluster instructions are linked into your home directory automatically at login.
 
 On any workstation, laptop, or other cluster, install skills directly with GitHub CLI's **[`gh skill install`](https://cli.github.com/manual/gh_skill_install)** (`gh` v2.90+):
 
 ```bash
-# Interactive picker — choose from all 5 Alliance skills + 10 community research skills
+# Interactive picker — choose from the 3 core Alliance skills + 10 community research skills
 gh skill install ualberta-rcg/drac-agent-skills
 
 # Install for a specific harness at user scope (available in every directory)
@@ -102,9 +102,8 @@ Stored once in [`skills/`](./skills/) and deployed system-wide on login nodes vi
 | `alliance-cvmfs` | Software discovery and loading via CVMFS/Lmod (`module spider`, tier hierarchy, `$SCRATCH` Python venvs, Alliance wheelhouse `--no-index`, Apptainer). |
 | `alliance-slurm` | Job submission and monitoring (GPU/GRES discovery, MIG and soft-MIG shards, Lua auto-routing without `--partition`, prolog caches/proxies, job templates). |
 | `alliance-docs-cvmfs` | Reads the Alliance docs wiki mirrored as markdown on CVMFS (`/cvmfs/soft.computecanada.ca/custom/docs`) — works on compute nodes without internet or modules. |
-| `alliance-docs-rag` | Semantic lookup against the live Alliance documentation RAG API (`docs-api.vulcan.alliancecan.ca`) for current quotas, policies, storage, and site guides. |
-| `alliance-arbutus` | Arbutus OpenStack cloud (`*.arbutus.alliancecan.ca`) and Terraform (`v3websso` SSO, application credentials, `p`/`cm`/`cb` flavors, `rbd1` volumes, router limits). |
-| `alliance-gitlab` | Compute Canada GitLab (`git.computecanada.ca`) — configures the required `gitlab@` SSH user instead of `git@`. |
+
+Three optional skills ship in the repo but are not part of the default install: `alliance-docs-rag` (semantic lookup against the Alliance docs RAG API), `alliance-arbutus` (Arbutus OpenStack and Terraform), and `alliance-gitlab` (`git.computecanada.ca` SSH username).
 
 ---
 

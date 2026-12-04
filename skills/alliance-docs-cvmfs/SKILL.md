@@ -65,22 +65,21 @@ A good pattern is: docs for guidance, local commands and other alliance skills f
 ## Search the docs
 
 One markdown file per wiki page, named after the page title, in English (`en/`) and
-French (`fr/`).
+French (`fr/`). Use the literal path in commands so tool pre-approvals match; the
+built-in Grep and Glob tools can also search this tree without a prompt.
 
 ```bash
-D=/cvmfs/soft.computecanada.ca/custom/docs
-echo "${CC_CLUSTER:-unset}"                        # set by CCconfig; if unset: module load CCconfig, or hostname -f
+echo "${CC_CLUSTER:-unset}"   # set by CCconfig; if unset: module load CCconfig, or hostname -f
 
-ls "$D/en" | grep -i 'gpu'                         # search page titles first
-ls "$D/en" | grep -i "^${CC_CLUSTER}\.md$"         # this cluster's page
-grep -ril -- 'nearline' "$D/en" | head -20         # then search content
-grep -n -i -- 'MIG' "$D/en/Using GPUs with Slurm.md"   # locate the section, read only that part
+ls /cvmfs/soft.computecanada.ca/custom/docs/en    # search page titles first
+grep -ril -- 'nearline' /cvmfs/soft.computecanada.ca/custom/docs/en | head -20    # then search content
+grep -n -i -- 'MIG' '/cvmfs/soft.computecanada.ca/custom/docs/en/Using GPUs with Slurm.md'    # read only that section
 ```
 
 - File names contain spaces; always quote paths.
-- Stay inside `$D/en` or `$D/fr`; never search recursively across `/cvmfs`.
+- Stay inside the `en/` or `fr/` docs directories; never search recursively across `/cvmfs`.
 - For a French-speaking user, search `fr/` (French page titles).
-- If `$D` does not exist, you are not on an Alliance system; use
+- If the docs directory does not exist, you are not on an Alliance system; use
   https://docs.alliancecan.ca.
 
 Good starting pages under `en/`:

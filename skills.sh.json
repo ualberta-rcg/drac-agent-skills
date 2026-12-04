@@ -1,6 +1,8 @@
 {
   "paths": [
-    "./skills",
+    "./skills/alliance-cvmfs",
+    "./skills/alliance-slurm",
+    "./skills/alliance-docs-cvmfs",
     "./community-skills/skills"
   ]
 }
